@@ -1,0 +1,146 @@
+{% extends 'crm_app/base.html' %}
+
+{% block title %}Dashboard - CRM Application{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>CRM Dashboard</h1>
+        {% if user.is_authenticated %}
+            <p class="text-muted">Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+        {% else %}
+            <p class="text-muted">Welcome to your Customer Relationship Management system</p>
+            <div class="alert alert-info">
+                <h5>Please Log In</h5>
+                <p>You need to log in to access the CRM features.</p>
+                <a href="{% url 'login' %}" class="btn btn-primary">Login Now</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h4>{{ total_customers }}</h4>
+                <p class="mb-0">Total Customers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h4>{{ total_sales_persons }}</h4>
+                <p class="mb-0">Sales Persons</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h4>{{ recent_transfers|length }}</h4>
+                <p class="mb-0">Recent Transfers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h4>{{ recent_customers|length }}</h4>
+                <p class="mb-0">New Customers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Customers</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_customers %}
+                    <div class="list-group list-group-flush">
+                        {% for customer in recent_customers %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ customer.customer_name }}</strong><br>
+                                    <small class="text-muted">{{ customer.contact_person }}</small>
+                                </div>
+                                <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'customer_list' %}" class="btn btn-primary">View All Customers</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No customers found.</p>
+                    <a href="{% url 'customer_create' %}" class="btn btn-success">Add First Customer</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Recent Transfers</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_transfers %}
+                    <div class="list-group list-group-flush">
+                        {% for transfer in recent_transfers %}
+                            <div class="list-group-item">
+                                <div>
+                                    <strong>{{ transfer.customer.customer_name }}</strong><br>
+                                    <small class="text-muted">
+                                        From: {{ transfer.from_sales_person|default:"Unassigned" }} 
+                                        → To: {{ transfer.to_sales_person|default:"Unassigned" }}
+                                    </small><br>
+                                    <small class="text-muted">{{ transfer.transfer_date|date:"M d, Y H:i" }}</small>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="text-center mt-3">
+                        <a href="{% url 'transfer_history' %}" class="btn btn-primary">View All Transfers</a>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No transfers found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{% url 'customer_create' %}" class="btn btn-success">
+                        Add New Customer
+                    </a>
+                    <a href="{% url 'import_customers' %}" class="btn btn-info">
+                        Import Customers
+                    </a>
+                    <a href="{% url 'customer_list' %}" class="btn btn-primary">
+                        View All Customers
+                    </a>
+                    <a href="{% url 'transfer_history' %}" class="btn btn-secondary">
+                        Transfer History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

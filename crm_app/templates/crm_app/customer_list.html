@@ -1,0 +1,120 @@
+{% extends 'crm_app/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Customers - CRM Application{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Customers ({{ total_customers }})</h1>
+    <a href="{% url 'customer_create' %}" class="btn btn-success">Add New Customer</a>
+</div>
+
+<!-- Search and Filter Form -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row">
+            <div class="col-md-3">
+                {% bootstrap_field form.search %}
+            </div>
+            <div class="col-md-2">
+                {% bootstrap_field form.industry %}
+            </div>
+            <div class="col-md-2">
+                {% bootstrap_field form.territory %}
+            </div>
+            <div class="col-md-3">
+                {% bootstrap_field form.sales_person %}
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">Search</button>
+                <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<!-- Customers Table -->
+{% if customers %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Customer Name</th>
+                            <th>Contact Person</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Industry</th>
+                            <th>Territory</th>
+                            <th>Sales Person</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in customers %}
+                            <tr>
+                                <td>
+                                    <strong>{{ customer.customer_name }}</strong>
+                                </td>
+                                <td>{{ customer.contact_person }}</td>
+                                <td>{{ customer.contact_email }}</td>
+                                <td>{{ customer.contact_phone }}</td>
+                                <td>
+                                    {% if customer.industry %}
+                                        <span class="badge bg-primary">{{ customer.industry.name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">No Industry</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if customer.territory %}
+                                        <span class="badge bg-info">{{ customer.territory.name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">No Territory</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if customer.sales_person %}
+                                        <span class="badge bg-success">{{ customer.sales_person.user.get_full_name }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Unassigned</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ customer.created_at|date:"M d, Y" }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-sm btn-outline-primary">View</a>
+                                        <a href="{% url 'customer_edit' customer.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                        <a href="{% url 'customer_transfer' customer.pk %}" class="btn btn-sm btn-outline-warning">Transfer</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="card">
+        <div class="card-body text-center">
+            <h5>No customers found</h5>
+            <p class="text-muted">No customers match your search criteria.</p>
+            <a href="{% url 'customer_create' %}" class="btn btn-success">Add New Customer</a>
+            <a href="{% url 'import_customers' %}" class="btn btn-info">Import Customers</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends 'crm_app/base.html' %}
+{% load django_bootstrap5 %}
+
+{% block title %}Transfer {{ customer.customer_name }} - CRM Application{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Transfer Customer</h1>
+    <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-secondary">Cancel</a>
+</div>
+
+<!-- Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Transfer {{ customer.customer_name }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Current Assignment:</strong> 
+                    {% if customer.sales_person %}
+                        {{ customer.sales_person.user.get_full_name }} ({{ customer.sales_person.employee_id }})
+                    {% else %}
+                        Unassigned
+                    {% endif %}
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        {% bootstrap_field form.to_sales_person %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {% bootstrap_field form.reason %}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning">Transfer Customer</button>
+                        <a href="{% url 'customer_detail' customer.pk %}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6>Customer Information</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Name:</strong> {{ customer.customer_name }}</p>
+                <p><strong>Contact:</strong> {{ customer.contact_person }}</p>
+                <p><strong>Email:</strong> {{ customer.contact_email }}</p>
+                <p><strong>Phone:</strong> {{ customer.contact_phone }}</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h6>Transfer Info</h6>
+            </div>
+            <div class="card-body">
+                <p><small class="text-muted">
+                    When you transfer this customer, a record will be created in the transfer history 
+                    showing the change from the current sales person to the new one.
+                </small></p>
+                <p><small class="text-muted">
+                    The reason field is optional but recommended for tracking purposes.
+                </small></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

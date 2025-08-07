@@ -1,0 +1,157 @@
+{% extends 'crm_app/base.html' %}
+
+{% block title %}{{ customer.customer_name }} - CRM Application{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>{{ customer.customer_name }}</h1>
+    <div>
+        <a href="{% url 'customer_edit' customer.pk %}" class="btn btn-primary">Edit</a>
+        <a href="{% url 'customer_transfer' customer.pk %}" class="btn btn-warning">Transfer</a>
+        <a href="{% url 'customer_list' %}" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>
+
+<!-- Messages -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Customer Information -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Customer Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Customer Name:</strong><br>{{ customer.customer_name }}</p>
+                        <p><strong>Contact Person:</strong><br>{{ customer.contact_person }}</p>
+                        <p><strong>Contact Email:</strong><br>
+                            <a href="mailto:{{ customer.contact_email }}">{{ customer.contact_email }}</a>
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Contact Phone:</strong><br>
+                            <a href="tel:{{ customer.contact_phone }}">{{ customer.contact_phone }}</a>
+                        </p>
+                        <p><strong>Industry:</strong><br>
+                            {% if customer.industry %}
+                                <span class="badge bg-primary">{{ customer.industry.name }}</span>
+                                {% if customer.industry.sector %}
+                                    <br><small class="text-muted">Sector: {{ customer.industry.sector }}</small>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">No Industry</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Territory:</strong><br>
+                            {% if customer.territory %}
+                                <span class="badge bg-info">{{ customer.territory.name }}</span>
+                                {% if customer.territory.region %}
+                                    <br><small class="text-muted">Region: {{ customer.territory.region }}</small>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">No Territory</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Sales Person:</strong><br>
+                            {% if customer.sales_person %}
+                                <span class="badge bg-success">{{ customer.sales_person.user.get_full_name }}</span>
+                                <br><small class="text-muted">ID: {{ customer.sales_person.employee_id }}</small>
+                                {% if customer.sales_person.territory %}
+                                    <br><small class="text-muted">Territory: {{ customer.sales_person.territory.name }}</small>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge bg-secondary">Unassigned</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <p><strong>Company Address:</strong></p>
+                        <div class="border p-3 bg-light">
+                            {{ customer.company_address|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transfer History -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>Transfer History</h5>
+                <a href="{% url 'transfer_history' %}?customer={{ customer.pk }}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if transfer_history %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Date</th>
+                                    <th>Transferred By</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for transfer in transfer_history %}
+                                    <tr>
+                                        <td>{{ transfer.from_sales_person|default:"Unassigned" }}</td>
+                                        <td>{{ transfer.to_sales_person|default:"Unassigned" }}</td>
+                                        <td>{{ transfer.transfer_date|date:"M d, Y H:i" }}</td>
+                                        <td>{{ transfer.transferred_by|default:"System" }}</td>
+                                        <td>{{ transfer.reason|default:"-"|truncatechars:50 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No transfer history available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Quick Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h6>Quick Info</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Created:</strong><br>{{ customer.created_at|date:"M d, Y H:i" }}</p>
+                <p><strong>Last Updated:</strong><br>{{ customer.updated_at|date:"M d, Y H:i" }}</p>
+                <p><strong>Total Transfers:</strong><br>{{ customer.transfer_history.count }}</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h6>Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'customer_edit' customer.pk %}" class="btn btn-primary">Edit Customer</a>
+                    <a href="{% url 'customer_transfer' customer.pk %}" class="btn btn-warning">Transfer Customer</a>
+                    <a href="mailto:{{ customer.contact_email }}" class="btn btn-outline-secondary">Send Email</a>
+                    <a href="tel:{{ customer.contact_phone }}" class="btn btn-outline-secondary">Call Customer</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

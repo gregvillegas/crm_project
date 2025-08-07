@@ -1,0 +1,6 @@
+customer_name,contact_person,contact_phone,contact_email,company_address,territory_name,sales_person_id
+"Acme Inc","Tom Anderson","555-1111","tom@acme.com","100 Acme Plaza, Boston, MA 02101","Northeast","SP001"
+"Beta Corp","Sarah Johnson","555-2222","sarah@beta.com","200 Beta Street, San Francisco, CA 94101","West Coast","SP002"
+"Gamma LLC","Peter Wilson","555-3333","peter@gamma.com","300 Gamma Ave, Miami, FL 33101","Southeast","SP003"
+"Delta Systems","Lisa Chen","555-4444","lisa@delta.com","400 Delta Road, Denver, CO 80201","Midwest",""
+"Epsilon Group","Mark Davis","555-5555","mark@epsilon.com","500 Epsilon Lane, Portland, OR 97201","West Coast","SP001"
